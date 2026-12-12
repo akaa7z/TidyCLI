@@ -10,7 +10,7 @@ namespace TidyCLI
 {
     internal class OrganitzadorFitxers
     {
-        
+
         // Aixo del Dictionary es com un diccionari que funciona amb dos claus, la primera seria la paraula que vol buscar i la segona la definicio"
         private Dictionary<string, string> OrganitzadorExtensions = new Dictionary<string, string>()
         {
@@ -68,12 +68,14 @@ namespace TidyCLI
             //I si no te carpeta o no esta en el diccionari va a altres
             if (OrganitzadorExtensions.TryGetValue(extMinuscules, out string carpeta))
             {
-               return carpeta;
+                return carpeta;
             }
             return "Altres";
         }
 
-        
+
+
+
         //Aixo es el metode que donara la llista per veure com quedarien els arxius
         public List<string> Organitzar(string ruta, bool simulacio)
         {
@@ -86,6 +88,9 @@ namespace TidyCLI
             //El foreach agafa cada fitxer de tota la carpeta on estigui i afaga la extencio que te l'arxiu
             //despres diu a quina carpeta correspon i finalment agafa el nom de arxiu
 
+            //Quan no sigui simulacio creo un directori a la carpeta desti que es la combinacio de la ruta + la categoria "Documents, Codi ..."
+            //Despres moc el fitxer a la ruta del desti
+
             foreach (string fitxer in fitxers)
             {
                 string ext;
@@ -97,9 +102,51 @@ namespace TidyCLI
                 string nom;
                 nom = Path.GetFileName(fitxer);
 
-                llista.Add(nom + " --> " + cat);
+                string carpetaDesti = Path.Combine(ruta, cat);
+                string rutaDesti = ObtenirRutaLliure(carpetaDesti, nom);
+
+                try
+                {
+
+
+                    if (!simulacio)
+                    {
+                        Directory.CreateDirectory(carpetaDesti);
+                        File.Move(fitxer, rutaDesti);
+                    }
+
+
+
+                    llista.Add(nom + " --> " + cat);
+                }
+                catch (Exception e)
+                {
+                    llista.Add("Error a " + nom + ": " + e.Message);
+                }
             }
             return llista;
         }
+
+
+        //Aquest metode el que fa es buscar si en la ruta que s'ha triat hi ha un arxiu amb el mateix nom
+        //Si existeix li posa al final del nom "_1" i el numero va augmentant a mesura que els fitxers esta creats
+        private string ObtenirRutaLliure(string carpetaDesti, string nom)
+        {
+            string nomNoExt = Path.GetFileNameWithoutExtension(nom);
+            string ext = Path.GetExtension(nom);
+            string rutaFinal = Path.Combine(carpetaDesti, nom);
+            int comptador = 1;
+
+            while (File.Exists(rutaFinal))
+            {
+
+                rutaFinal = Path.Combine(carpetaDesti, nomNoExt + "_" + comptador + ext);
+                comptador++;
+
+            }
+
+            return rutaFinal;
+        }
+
     }
 }
