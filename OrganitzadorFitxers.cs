@@ -85,6 +85,10 @@ namespace TidyCLI
 
             fitxers = Directory.GetFiles(ruta);
 
+            Dictionary<string, List<string>> perCategoria = new Dictionary<string, List<string>>();
+
+            int total = 1;
+
             //El foreach agafa cada fitxer de tota la carpeta on estigui i afaga la extencio que te l'arxiu
             //despres diu a quina carpeta correspon i finalment agafa el nom de arxiu
 
@@ -107,23 +111,39 @@ namespace TidyCLI
 
                 try
                 {
-
-
                     if (!simulacio)
                     {
                         Directory.CreateDirectory(carpetaDesti);
                         File.Move(fitxer, rutaDesti);
                     }
+                    
+                    if (!perCategoria.ContainsKey(cat))
+                    {
+                        perCategoria.Add(cat, new List<string>());
+                    }
 
-
-
-                    llista.Add(nom + " --> " + cat);
+                    perCategoria[cat].Add(nom + " ──> " + cat);
                 }
                 catch (Exception e)
                 {
                     llista.Add("Error a " + nom + ": " + e.Message);
                 }
             }
+            foreach (var grup in perCategoria)
+            {
+                llista.Add("── " + grup.Key + " ──");
+
+                foreach (string linia in grup.Value)
+                {
+                    llista.Add(linia);
+                }
+
+                llista.Add("");
+            }
+
+            llista.Add("──────────────────────────────");
+            llista.Add("Total: " + total + " fitxers");
+
             return llista;
         }
 
