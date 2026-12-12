@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DetectorDuplicats.cs" />
     <Compile Include="MenuConsola.cs" />
     <Compile Include="OrganitzadorFitxers.cs" />
     <Compile Include="Program.cs" />
