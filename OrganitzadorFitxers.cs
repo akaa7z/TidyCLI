@@ -87,7 +87,7 @@ namespace TidyCLI
 
             Dictionary<string, List<string>> perCategoria = new Dictionary<string, List<string>>();
 
-            int total = 1;
+            int total = 0;
 
             //El foreach agafa cada fitxer de tota la carpeta on estigui i afaga la extencio que te l'arxiu
             //despres diu a quina carpeta correspon i finalment agafa el nom de arxiu
@@ -136,6 +136,7 @@ namespace TidyCLI
                 foreach (string linia in grup.Value)
                 {
                     llista.Add(linia);
+                    total++;
                 }
 
                 llista.Add("");
