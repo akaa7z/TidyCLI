@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,5 +10,72 @@ namespace TidyCLI
 {
     internal class MenuConsola
     {
+        public void Iniciar() // metode principal
+        {
+            string ruta = DemanarRutaValida();
+            bool sortir = false;
+
+            do
+            {
+                string opcio = Menu(ruta);
+                switch (opcio)
+                {
+                    case "1": // Eliminar duplicats
+                        // Metode dels duplicats
+                        Console.WriteLine("Has selecionat buscar i eliminar duplicats");
+                        break;
+                    case "2": // Organitzar fitxers
+                        // Metode organitzar fitxers
+                        Console.WriteLine("Has selecionat organitzar fitxers");
+                        break;
+                    case "3": // Canviar de carpeta
+                        Console.WriteLine("Has selecionat canviar de carpeta");
+                        ruta = DemanarRutaValida();
+                        break;
+                    case "4": // Sortir programa
+                        Console.WriteLine("Sortin del programa!");
+                        sortir = true;
+                        break;
+                    default: // Opcio default
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("L'opció seleccionada no es valida! - Tria entre 1 i 4.");
+                        Console.ResetColor();
+                        break;
+                }
+            }
+            while (!sortir);
+        }
+
+        private string Menu(string rutaActual) // Mètode menú, mostra el menú i retorna l'opció seleccionada
+        {
+            Console.WriteLine($"\n--- TidyCLI | Carpeta: {rutaActual} ---");
+            Console.WriteLine("1. Buscar i eliminar duplicats");
+            Console.WriteLine("2. Organitzar fitxers per tipus");
+            Console.WriteLine("3. Canviar de carpeta");
+            Console.WriteLine("4. Sortir");
+            Console.Write("Tria una opció: ");  
+
+            return(Console.ReadLine() ??"").Trim();
+        }
+
+        private string DemanarRutaValida()  // Mètode que demana a l'usuari la ruta, la retorna i valida que sigui existent 
+        {
+            string ruta = "";
+            do
+            {
+                Console.WriteLine("Introdueix la ruta:");
+                ruta = Console.ReadLine().ToString().Trim().Trim('"');
+
+                if(!Directory.Exists(ruta))
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("La ruta introduida no existeix - Torna a introduir-la");
+                    Console.ResetColor();
+                }
+            }
+            while (!Directory.Exists(ruta));
+
+            return ruta;
+        }
     }
 }
