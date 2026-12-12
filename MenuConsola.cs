@@ -25,8 +25,10 @@ namespace TidyCLI
                         Console.WriteLine("Has selecionat buscar i eliminar duplicats");
                         break;
                     case "2": // Organitzar fitxers
-                        // Metode organitzar fitxers
                         Console.WriteLine("Has selecionat organitzar fitxers");
+                        OrganitzadorFitxers organitzar = new OrganitzadorFitxers();
+                        organitzar.Organitzar(ruta, true);
+                        List<string> moviments = organitzar.Organitzar(ruta, true);
                         break;
                     case "3": // Canviar de carpeta
                         Console.WriteLine("Has selecionat canviar de carpeta");
@@ -76,6 +78,25 @@ namespace TidyCLI
             while (!Directory.Exists(ruta));
 
             return ruta;
+        }
+
+        private bool Confirmacio(string pregunta) // Metode Confirmacio 
+        {
+            string resposta = "";
+            do
+            {
+                Console.WriteLine(pregunta + "(S/N)");
+                resposta = Console.ReadLine().ToUpper().Trim();
+
+                if (resposta != "S" && resposta != "N")
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Respon només amb S o N.");
+                    Console.ResetColor();
+                }
+            }
+            while (resposta != "S" && resposta != "N");
+            return resposta == "S";
         }
     }
 }
