@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.ConstrainedExecution;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -28,7 +29,27 @@ namespace TidyCLI
                         Console.WriteLine("Has selecionat organitzar fitxers");
                         OrganitzadorFitxers organitzar = new OrganitzadorFitxers();
                         organitzar.Organitzar(ruta, true);
-                        List<string> moviments = organitzar.Organitzar(ruta, true);
+                        List<string> movimments = organitzar.Organitzar(ruta, true);
+                      
+                        if(movimments.Count == 0)
+                        {
+                            Console.WriteLine("No hi ha cap fitxer per organitzar");
+                        }
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        foreach (string org in movimments)
+                        {
+                            Console.WriteLine(org);
+                        }
+                        Console.ResetColor();
+
+                        if (Confirmacio("Vols aplicar aquests canvis?"))
+                        {
+                            organitzar.Organitzar(ruta, false);
+
+                            Console.ForegroundColor= ConsoleColor.Green;
+                            Console.WriteLine("Canvis realitzats correctament");
+                            Console.ResetColor();
+                        }
                         break;
                     case "3": // Canviar de carpeta
                         Console.WriteLine("Has selecionat canviar de carpeta");
@@ -97,6 +118,18 @@ namespace TidyCLI
             }
             while (resposta != "S" && resposta != "N");
             return resposta == "S";
+        }
+        public void MostrarBanner()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine(@"
+  _______     __           ______   __      ____
+ /_  __(_)___/ /_  __     / ____/  / /     /  _/
+  / / / / __  / / / /    / /      / /      / /  
+ / / / / /_/ / /_/ /    / /___   / /___  _/ /  
+/_/ /_/\____/\__  /     \____/  /_____/ /___/  
+            /____/                            ");
+            Console.ResetColor();
         }
     }
 }
