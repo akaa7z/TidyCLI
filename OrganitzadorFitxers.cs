@@ -1,10 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TidyCLI
 {
@@ -124,7 +120,6 @@ namespace TidyCLI
 
                     perCategoria[cat].Add(nom );
                 }
-                
                 catch (FileNotFoundException e)
                 {
                     llista.Add("ERROR: " + nom + " ── " + " El fitxer ja no hi és " + e.Message);

@@ -1,11 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Runtime.ConstrainedExecution;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TidyCLI
 {
@@ -184,11 +179,11 @@ namespace TidyCLI
         {
             Console.ForegroundColor = ConsoleColor.Magenta;
             Console.WriteLine(@"
-  _______     __         ______   __      ____
- /_  __(_)___/ /_  __   / ____/  / /     /  _/
-  / / / / __  / / / /  / /      / /      / /  
- / / / / /_/ / /_/ /  / /___   / /___  _/ /  
-/_/ /_/\____/\__  /   \____/  /_____/ /___/.  
+  _______     __       ______ __     ____
+ /_  __(_)___/ /_  __ / ____// /    /  _/
+  / / / / __  / / / // /    / /     / /  
+ / / / / /_/ / /_/ // /___ / /___ _/ /  
+/_/ /_/\____/\__  / \____//_____//___/  
             /____/                            ");
             Console.ResetColor();
         }
