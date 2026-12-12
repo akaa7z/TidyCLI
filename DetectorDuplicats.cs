@@ -10,7 +10,6 @@ namespace TidyCLI
     {
         // Atributs
         private string _directori;
-        private int _numFitxersDuplicats;
         private long _espaiAllibrar;
         private List<string> _fitxersDuplicats;
 
@@ -20,34 +19,24 @@ namespace TidyCLI
             get { return _directori; }
             set { _directori = value; }
         }
-        public int NumFitxersDuplicats
-        {
-            get { return _numFitxersDuplicats; }
-            set { _numFitxersDuplicats = value; }
-        }
         public long EspaiAlliberar
         {
             get { return _espaiAllibrar; }
-            set { _espaiAllibrar = value; }
+            private set { _espaiAllibrar = value; }
         }
         public List<string> FitxersDuplicats
         {
             get { return _fitxersDuplicats; }
-            set { _fitxersDuplicats = value; }
+            private set { _fitxersDuplicats = value; }
         }
 
         // Constructors
-        public DetectorDuplicats() // constructor per defecte
+        public DetectorDuplicats() : this (string.Empty) // constructor per defecte
         {
-            this.Directori = string.Empty;
-            this.NumFitxersDuplicats = 0;
-            this.EspaiAlliberar = 0;
-            this.FitxersDuplicats = new List<string>();
         }
         public DetectorDuplicats(string directori) // constructor parametritzat
         {
             this.Directori = directori;
-            this.NumFitxersDuplicats = 0;
             this.EspaiAlliberar = 0;
             this.FitxersDuplicats = new List<string>();
         }
