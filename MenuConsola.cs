@@ -18,7 +18,9 @@ namespace TidyCLI
 
             do
             {
+                Console.Clear();
                 string opcio = Menu(ruta);
+                Console.Clear();
                 switch (opcio)
                 {
                     case "1": // Eliminar duplicats
@@ -65,6 +67,11 @@ namespace TidyCLI
                         Console.ResetColor();
                         break;
                 }
+                if (!sortir)
+                {
+                    Console.WriteLine("\nPrem ENTER per tornar al menú...");
+                    Console.ReadLine();
+                }
             }
             while (!sortir);
         }
@@ -86,7 +93,7 @@ namespace TidyCLI
             string ruta = "";
             do
             {
-                Console.WriteLine("Introdueix la ruta:");
+                Console.Write("Introdueix la ruta:");
                 ruta = Console.ReadLine().ToString().Trim().Trim('"');
 
                 if(!Directory.Exists(ruta))
@@ -123,12 +130,19 @@ namespace TidyCLI
         {
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine(@"
-  _______     __           ______   __      ____
- /_  __(_)___/ /_  __     / ____/  / /     /  _/
-  / / / / __  / / / /    / /      / /      / /  
- / / / / /_/ / /_/ /    / /___   / /___  _/ /  
-/_/ /_/\____/\__  /     \____/  /_____/ /___/  
+  _______     __         ______   __      ____
+ /_  __(_)___/ /_  __   / ____/  / /     /  _/
+  / / / / __  / / / /  / /      / /      / /  
+ / / / / /_/ / /_/ /  / /___   / /___  _/ /  
+/_/ /_/\____/\__  /   \____/  /_____/ /___/  
             /____/                            ");
+
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.Write("  ──────────────────────────────────────────────\n  ");
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.Write("Gestor de duplicats i organitzador de fitxers");
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("\n  ──────────────────────────────────────────────\n");
             Console.ResetColor();
         }
     }
