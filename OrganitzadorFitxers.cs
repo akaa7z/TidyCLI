@@ -124,9 +124,30 @@ namespace TidyCLI
 
                     perCategoria[cat].Add(nom );
                 }
+                
+                catch (FileNotFoundException e)
+                {
+                    llista.Add("ERROR: " + nom + " ── " + " El fitxer ja no hi és " + e.Message);
+                }
+                catch (IOException e) when ((e.HResult & 0xFFFF) == 32)
+                {
+                    llista.Add("ERROR: " + nom + " ── " + " El fitxer esta obert a un altre programa " + e.Message);
+                }
+                catch (IOException e) when ((e.HResult & 0xFFFF) == 112 || ((e.HResult & 0xFFFF) == 39))
+                {
+                    llista.Add("ERROR: " + nom + " ── " + " El disc està ple " + e.Message); ;
+                }
+                catch (UnauthorizedAccessException e)
+                {
+                    llista.Add("ERROR: " + nom + " ── " + " No tens permisos sobre el fitxer o la carpeta " + e.Message);
+                }
+                catch (IOException e)
+                {
+                    llista.Add("ERROR: " + nom + " ── " + " Error de lectura/escriptura " + e.Message);
+                }
                 catch (Exception e)
                 {
-                    llista.Add("Error a " + nom + ": " + e.Message);
+                    llista.Add("ERROR a " + nom + ": " + e.Message);
                 }
             }
             foreach (var grup in perCategoria)
