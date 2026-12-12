@@ -122,7 +122,7 @@ namespace TidyCLI
                         perCategoria.Add(cat, new List<string>());
                     }
 
-                    perCategoria[cat].Add(nom + " ──> " + cat);
+                    perCategoria[cat].Add(nom );
                 }
                 catch (Exception e)
                 {
