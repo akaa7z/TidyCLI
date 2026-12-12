@@ -119,5 +119,17 @@ namespace TidyCLI
             while (resposta != "S" && resposta != "N");
             return resposta == "S";
         }
+        public void MostrarBanner()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine(@"
+  _______     __           ______   __      ____
+ /_  __(_)___/ /_  __     / ____/  / /     /  _/
+  / / / / __  / / / /    / /      / /      / /  
+ / / / / /_/ / /_/ /    / /___   / /___  _/ /  
+/_/ /_/\____/\__  /     \____/  /_____/ /___/  
+            /____/                            ");
+            Console.ResetColor();
+        }
     }
 }

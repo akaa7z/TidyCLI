@@ -12,6 +12,7 @@ namespace TidyCLI
         static void Main(string[] args)
         {
             MenuConsola menu = new MenuConsola();
+            menu.MostrarBanner();
             menu.Iniciar();
         }
     }
