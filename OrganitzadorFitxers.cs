@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -58,7 +59,7 @@ namespace TidyCLI
         private string ObtenirCategoria(string ext)
         {
             //El ToLowerInvariant fa que pasi a miniscules el text ex: Si em pasen FOTO.JPG pasaria el JPG a jpg
-            //creo una variant per anar-ho guardant alla
+            //creo una variable per anar-ho guardant alla
             string extMinuscules;
 
             extMinuscules = ext.ToLowerInvariant();
@@ -72,5 +73,33 @@ namespace TidyCLI
             return "Altres";
         }
 
+        
+        //Aixo es el metode que donara la llista per veure com quedarien els arxius
+        public List<string> Organitzar(string ruta, bool simulacio)
+        {
+            List<string> llista = new List<string>();
+
+            string[] fitxers;
+
+            fitxers = Directory.GetFiles(ruta);
+
+            //El foreach agafa cada fitxer de tota la carpeta on estigui i afaga la extencio que te l'arxiu
+            //despres diu a quina carpeta correspon i finalment agafa el nom de arxiu
+
+            foreach (string fitxer in fitxers)
+            {
+                string ext;
+                ext = Path.GetExtension(fitxer);
+
+                string cat;
+                cat = ObtenirCategoria(ext);
+
+                string nom;
+                nom = Path.GetFileName(fitxer);
+
+                llista.Add(nom + " --> " + cat);
+            }
+            return llista;
+        }
     }
 }
