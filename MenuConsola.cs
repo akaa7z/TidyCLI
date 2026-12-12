@@ -25,9 +25,62 @@ namespace TidyCLI
                 switch (opcio)
                 {
                     case "1": // Eliminar duplicats
-                        // Metode dels duplicats
                         Console.WriteLine("Has selecionat buscar i eliminar duplicats");
+                        DetectorDuplicats detector = new DetectorDuplicats(ruta);
+                        detector.BuscarDuplicats();
+                        if(detector.LlistaErrors.Count > 0)
+                        {
+                            Console.ForegroundColor = ConsoleColor.Red;
+                            foreach (string error in detector.LlistaErrors)
+                            {
+                                Console.WriteLine($"[AVÍS] {error}");
+                            }
+                            Console.ResetColor();
+                        }
+                        if (detector.FitxersDuplicats.Count == 0)
+                        {
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine("No s'han trobat fitxers duplicats en aquesta carpeta.");
+                            Console.ResetColor();
+                            break;
+                        }
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        Console.WriteLine($"\nS'han trobat {detector.FitxersDuplicats.Count} fitxer(s) duplicat(s):");
+                        foreach (string fitxer in detector.FitxersDuplicats)
+                        {
+                            Console.WriteLine($"  - {fitxer}");
+                        }
+
+                        double mbAlliberar = detector.EspaiAlliberar / (1024.0 * 1024.0);
+                        Console.WriteLine($"\nEspai total que s'alliberarà: {mbAlliberar:F2} MB");
+                        Console.ResetColor();
+
+                        if (Confirmacio("Vols eliminar aquests duplicats?"))
+                        {
+                            detector.BorrarDuplicats();
+
+                            double mbAlliberats = detector.EspaiAlliberat / (1024.0 * 1024.0);
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine($"Operació completada! Espai alliberat: {mbAlliberats:F2} MB");
+                            Console.ResetColor();
+
+                            // Si algun fitxer estava obert o bloquejat en esborrar-lo, ho avisem
+                            if (detector.LlistaErrors.Count > 0)
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                foreach (string error in detector.LlistaErrors)
+                                {
+                                    Console.WriteLine($"[ERROR] {error}");
+                                }
+                                Console.ResetColor();
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Operació cancel·lada. No s'ha eliminat cap fitxer.");
+                        }
                         break;
+
                     case "2": // Organitzar fitxers
                         Console.WriteLine("Has selecionat organitzar fitxers");
                         OrganitzadorFitxers organitzar = new OrganitzadorFitxers();
