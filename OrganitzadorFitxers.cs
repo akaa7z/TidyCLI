@@ -54,5 +54,23 @@ namespace TidyCLI
 
         };
 
+
+        private string ObtenirCategoria(string ext)
+        {
+            //El ToLowerInvariant fa que pasi a miniscules el text ex: Si em pasen FOTO.JPG pasaria el JPG a jpg
+            //creo una variant per anar-ho guardant alla
+            string extMinuscules;
+
+            extMinuscules = ext.ToLowerInvariant();
+
+            //El TryGetValue agafa la info que hi ha al diccionari i fa la pregunta de: Hi ha l'extensio .pdf? Si es aixi deixa-m'ho a la carpeta
+            //I si no te carpeta o no esta en el diccionari va a altres
+            if (OrganitzadorExtensions.TryGetValue(extMinuscules, out string carpeta))
+            {
+               return carpeta;
+            }
+            return "Altres";
+        }
+
     }
 }
