@@ -12,14 +12,23 @@ namespace TidyCLI
         private string _directori;
         private long _espaiAlliberar;
         private long _espaiAlliberat;
-        private List<string> _fitxersDuplicats;
-        private List<string> _llistaErrors;
+        private readonly List<string> _fitxersDuplicats;
+        private readonly List<string> _llistaErrors;
 
         // Accessors
         public string Directori
         {
             get { return _directori; }
-            set { _directori = value; }
+            set 
+            {
+                string nouDirectori = value ?? string.Empty;
+
+                if (!string.Equals(_directori, nouDirectori, StringComparison.OrdinalIgnoreCase))
+                {
+                    _directori = nouDirectori;
+                    NetejarEstat();
+                }
+            }
         }
         public long EspaiAlliberar
         {
@@ -31,15 +40,13 @@ namespace TidyCLI
             get { return _espaiAlliberat; }
             private set { _espaiAlliberat = value; }
         }
-        public List<string> FitxersDuplicats
+        public IReadOnlyList<string> FitxersDuplicats
         {
-            get { return _fitxersDuplicats; }
-            private set { _fitxersDuplicats = value; }
+            get { return _fitxersDuplicats.AsReadOnly(); }
         }
-        public List<string> LlistaErrors
+        public IReadOnlyList<string> LlistaErrors
         {
-            get { return _llistaErrors; }
-            private set { _llistaErrors = value; }
+            get { return _llistaErrors.AsReadOnly(); }
         }
 
         // Constructors
@@ -48,64 +55,81 @@ namespace TidyCLI
         }
         public DetectorDuplicats(string directori) // constructor parametritzat
         {
-            this.Directori = directori;
-            this.EspaiAlliberar = 0;
-            this.EspaiAlliberat = 0;
-            this.FitxersDuplicats = new List<string>();
-            this.LlistaErrors = new List<string>();
+            _fitxersDuplicats = new List<string>();
+            _llistaErrors = new List<string>();
+            Directori = directori;
+            EspaiAlliberar = 0;
+            EspaiAlliberat = 0;
         }
+
+
 
         // Mètodes
         public void BuscarDuplicats()   // Mètode que recorre tots els fitxers d'un directori i detecta fitxers duplicats
         {                               // afegint-los a una llista i incrementant l'espai que s'alliberara
-            EspaiAlliberar = 0;
-            EspaiAlliberat = 0;
-            FitxersDuplicats.Clear();
-            LlistaErrors.Clear();
+            NetejarEstat();
             string[] fitxers = null;
 
-            try
+            if (!string.IsNullOrWhiteSpace(Directori))
             {
-                fitxers = Directory.GetFiles(Directori);
-            }
-            catch (DirectoryNotFoundException ex)
-            {
-                LlistaErrors.Add($"No s'ha pogut trobar el directori: {ex.Message}");
-            }
-            catch (Exception ex)
-            {
-                LlistaErrors.Add($"Excepcio general buscant duplicats: {ex.Message}");
-            }
-
-            if (fitxers != null && fitxers.Length > 0)
-            {
-                // diccionari per relacionar els hashes amb el nom dels fitxers
-                Dictionary<string, string> diccionariHashes = new Dictionary<string, string>();
-                foreach (string fitxer in fitxers)
+                try
                 {
-                    string hash = CalcularHash(fitxer);
-                    if (hash != null)
+                    fitxers = Directory.GetFiles(Directori);
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    _llistaErrors.Add($"No s'ha trobat la carpeta '{Directori}': comprova que la ruta existeixi.");
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    _llistaErrors.Add($"No s'ha pogut accedir a la carpeta '{Directori}': no hi ha permisos suficients.");
+                }
+                catch (IOException)
+                {
+                    _llistaErrors.Add($"No s'ha pogut llegir la carpeta '{Directori}': comprova que estigui disponible.");
+                }
+                catch (Exception)
+                {
+                    _llistaErrors.Add($"No s'ha pogut completar l'anàlisi de la carpeta '{Directori}': s'ha produït un problema inesperat.");
+                }
+
+                if (fitxers != null && fitxers.Length > 0)
+                {
+                    // diccionari per relacionar els hashes amb el nom dels fitxers
+                    Dictionary<string, string> diccionariHashes = new Dictionary<string, string>();
+                    foreach (string fitxer in fitxers)
                     {
-                        if (diccionariHashes.ContainsKey(hash))
+                        string hash = CalcularHash(fitxer);
+                        if (hash != null)
                         {
-                            FileInfo fileInfo = new FileInfo(fitxer);
-                            EspaiAlliberar += fileInfo.Length;          // sumem l'espai que alliberarem i afegim el fitxer a la llista de duplicats
-                            FitxersDuplicats.Add(fitxer);
-                        }
-                        else
-                        {
-                            diccionariHashes.Add(hash, fitxer);
+                            if (diccionariHashes.ContainsKey(hash))
+                            {
+                                FileInfo fileInfo = new FileInfo(fitxer);
+                                EspaiAlliberar += fileInfo.Length;          // sumem l'espai que alliberarem i afegim el fitxer a la llista de duplicats
+                                _fitxersDuplicats.Add(fitxer);
+                            }
+                            else
+                            {
+                                diccionariHashes.Add(hash, fitxer);
+                            }
                         }
                     }
                 }
             }
+            else
+            {
+                _llistaErrors.Add("No s'ha indicat cap carpeta per analitzar.");
+            }
         }
+
+
 
         public void BorrarDuplicats() // Mètode que esborra els fitxers duplicats del disc.
         {
-            LlistaErrors.Clear();
+            EspaiAlliberat = 0;
+            _llistaErrors.Clear();
             List<string> fitxersEsborrats = new List<string>();
-            foreach (string fitxer in FitxersDuplicats)
+            foreach (string fitxer in _fitxersDuplicats)
             {
                 try
                 {
@@ -115,59 +139,59 @@ namespace TidyCLI
                     EspaiAlliberat += midaFitxer;
                     fitxersEsborrats.Add(fitxer);
                 }
-                catch (UnauthorizedAccessException ex)
+                catch (UnauthorizedAccessException)
                 {
-                    LlistaErrors.Add($"No tinc permís: {ex.Message}");
+                    _llistaErrors.Add($"No s'ha pogut esborrar '{Path.GetFileName(fitxer)}': no hi ha permisos suficients.");
                 }
-                catch (IOException ex)
+                catch (IOException)
                 {
-                    LlistaErrors.Add($"Un altre programa esta utilitzant el fitxer: {ex.Message}");
+                    _llistaErrors.Add($"No s'ha pogut esborrar '{Path.GetFileName(fitxer)}': pot ser que estigui en ús o ja no existeixi.");
                 }
-                catch (Exception ex )
+                catch (Exception)
                 {
-                    LlistaErrors.Add($"Excepcio general borrant duplicats: {ex.Message}");
+                    _llistaErrors.Add($"No s'ha pogut esborrar '{Path.GetFileName(fitxer)}': s'ha produït un problema inesperat.");
                 }
             }
 
-            EspaiAlliberar -= EspaiAlliberat; // restem l'espai que hem alliberat del que s'havia d'alliberar
+            EspaiAlliberar = Math.Max(0, EspaiAlliberar - EspaiAlliberat); // restem l'espai que hem alliberat del que s'havia d'alliberar
 
             foreach (string fitxerEsborrat in fitxersEsborrats)
             {
-                FitxersDuplicats.Remove(fitxerEsborrat); // eliminem de la llista fitxers duplicats els que hem esborrat
+                _fitxersDuplicats.Remove(fitxerEsborrat); // eliminem de la llista fitxers duplicats els que hem esborrat
             }
         }
 
+
+
         private string CalcularHash(string nomFitxer)   // Funció que calcula i retorna el hash SHA256 com a string.
         {
+            string hash = null;
             using (SHA256 mySHA256 = SHA256.Create())
             {
-                FileInfo fitxer = new FileInfo(nomFitxer);
                 try
                 {
                     // calcular hash
-                    using (FileStream fileStream = fitxer.OpenRead())
+                    using (FileStream fileStream = File.OpenRead(nomFitxer))
                     {
-                        fileStream.Position = 0;
                         byte[] bytesHash = mySHA256.ComputeHash(fileStream);
-                        string hash = HashToString(bytesHash);
-                        return hash;
+                        hash = HashToString(bytesHash);
                     }
                 }
-                catch (UnauthorizedAccessException ex)
+                catch (UnauthorizedAccessException)
                 {
-                    LlistaErrors.Add($"No tinc permís: {ex.Message}");
+                    _llistaErrors.Add($"No s'ha pogut llegir '{Path.GetFileName(nomFitxer)}': no hi ha permisos suficients.");
                 }
-                catch (IOException ex)
+                catch (IOException)
                 {
-                    LlistaErrors.Add($"Un altre programa esta utilitzant el fitxer: {ex.Message}");
+                    _llistaErrors.Add($"No s'ha pogut llegir '{Path.GetFileName(nomFitxer)}': pot ser que estigui en ús o ja no existeixi.");
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    LlistaErrors.Add($"Excepcio general generant el hash: {ex.Message}");
+                    _llistaErrors.Add($"No s'ha pogut llegir '{Path.GetFileName(nomFitxer)}': s'ha produït un problema inesperat.");
                 }
             }
 
-            return null;
+            return hash;
         }
 
         private string HashToString(byte[] hash) // Funció que convertei i retorna el hash transformat a string.
@@ -179,6 +203,16 @@ namespace TidyCLI
             }
 
             return sb.ToString();
+        }
+
+
+
+        private void NetejarEstat()
+        {
+            EspaiAlliberar = 0;
+            EspaiAlliberat = 0;
+            _fitxersDuplicats.Clear();
+            _llistaErrors.Clear();
         }
     }
 }
